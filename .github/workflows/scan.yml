@@ -4,8 +4,7 @@ name: JD Swing Telegram Scanner
 on:
   workflow_dispatch:
   schedule:
-    - cron: '2,17,32,47 * * * *'
-
+    - cron: '7,22,37,52 * * * *'
 permissions:
   contents: write
 

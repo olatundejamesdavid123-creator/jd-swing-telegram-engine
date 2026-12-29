@@ -9,7 +9,7 @@ API = "https://biquote.io/api"
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"].strip()
 ZONE_TF = os.getenv("ZONE_TF", "1h")
-SYMBOLS = ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "GBPJPY", "XAUUSD", "XAGUSD", os.getenv("NAS100_SYMBOL", "NAS100")]
+SYMBOLS = ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "GBPJPY", "XAUUSD", "XAGUSD", os.getenv("NAS100_SYMBOL", "USTEC")]
 WICK_RATIO = float(os.getenv("WICK_RATIO", "2")); LOOKBACK = int(os.getenv("SWEEP_LOOKBACK", "12"))
 PIVOT = int(os.getenv("CONT_PIVOT", "3")); CONT_EXPIRY = int(os.getenv("CONT_EXPIRY", "40"))
 RR_FALLBACK = float(os.getenv("RR_FALLBACK", "3")); BUFFER_TICKS = float(os.getenv("BUFFER_TICKS", "5"))

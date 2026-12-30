@@ -4,20 +4,32 @@ Port of the current phone monitor's live-check logic (not a full Pine execution 
 It evaluates CLOSED 15m candles only, calculates selected HTF zones automatically,
 and sends Telegram messages for candidate signals. Always verify with TradingView.
 """
-import json, os, urllib.parse, urllib.request, datetime, math
+import json, os, urllib.parse, urllib.request, datetime, math, time
 API = "https://biquote.io/api"
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"].strip()
 ZONE_TF = os.getenv("ZONE_TF", "1h")
-SYMBOLS = ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "GBPJPY", "XAUUSD", "XAGUSD", os.getenv("NAS100_SYMBOL", "USTEC")]
+SYMBOLS = ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "GBPJPY", "BTCUSD", "XAUUSD", "XAGUSD", os.getenv("NAS100_SYMBOL", "USTEC")]
 WICK_RATIO = float(os.getenv("WICK_RATIO", "2")); LOOKBACK = int(os.getenv("SWEEP_LOOKBACK", "12"))
 PIVOT = int(os.getenv("CONT_PIVOT", "3")); CONT_EXPIRY = int(os.getenv("CONT_EXPIRY", "40"))
 RR_FALLBACK = float(os.getenv("RR_FALLBACK", "3")); BUFFER_TICKS = float(os.getenv("BUFFER_TICKS", "5"))
 FIBS = [0.382, 0.5, 0.618]; ALLOW_BOS_RETEST = True
 
 def get_json(url):
-    req=urllib.request.Request(url,headers={"User-Agent":"JD-Swing-Telegram-Runner/0.1"})
-    with urllib.request.urlopen(req,timeout=25) as r: return json.loads(r.read().decode())
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "JD-Swing-Telegram-Runner/0.1"}
+    )
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return json.loads(r.read().decode())
+        except Exception:
+            if attempt == 2:
+                raise
+            wait = 2 * (attempt + 1)
+            print(f"[RETRY] Connection failed. Trying again in {wait}s...")
+            time.sleep(wait)
 def candles(symbol, interval, limit=500):
     raw=get_json(f"{API}/{urllib.parse.quote(symbol)}/ohlc?interval={interval}&limit={limit}")
     bars=[b for b in raw.get("bars",[]) if not b.get("isOpen")]
